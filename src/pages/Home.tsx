@@ -1,5 +1,6 @@
+import { MouseEvent } from "react";
 import { motion } from "motion/react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ShieldCheck,
@@ -7,12 +8,23 @@ import {
   Building2,
   TrendingUp,
   Briefcase,
+  Plus,
 } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 
 export default function Home() {
-  const { openContact } = useOutletContext<{ openContact: () => void }>();
+  const { openContact, requireAuth } = useOutletContext<{ openContact: () => void; requireAuth: () => void }>();
   const { user } = useAppContext();
+  const navigate = useNavigate();
+
+  const handleProtectedAction = (e: MouseEvent, path: string) => {
+    if (!user) {
+      e.preventDefault();
+      requireAuth();
+    } else {
+      navigate(path);
+    }
+  };
 
   return (
     <div className="min-h-screen">
@@ -72,6 +84,26 @@ export default function Home() {
             )}
           </motion.div>
         </div>
+
+        {/* Partnership Signature Block */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.8 }}
+          className="absolute bottom-10 right-10 z-20 flex flex-col items-end"
+        >
+          <div className="mb-3">
+            <img 
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Nexo_logo.svg/1200px-Nexo_logo.svg.png" 
+              alt="Nexo" 
+              className="h-6 md:h-8 brightness-0 invert opacity-90" 
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <p className="text-white/40 text-[9px] md:text-[10px] font-medium uppercase tracking-[0.3em] mr-1">
+            Official Digital Asset Partner
+          </p>
+        </motion.div>
       </section>
 
       {/* 3 Main Services Section */}
@@ -87,67 +119,90 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Earn / Borrow */}
-            <div className="group bg-gray-50 rounded-3xl p-8 hover:bg-brand-rose hover:text-white transition-colors duration-300">
-              <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:bg-white/20">
-                <Building2 className="w-7 h-7 text-brand-rose group-hover:text-white" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {/* Earn */}
+            <Link 
+              to="/earn-borrow" 
+              onClick={(e) => handleProtectedAction(e, "/earn-borrow")}
+              className="group block"
+            >
+              <div className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl mb-6">
+                <img
+                  src="https://images.unsplash.com/photo-1621933486600-10f2d44f6a4e?auto=format&fit=crop&q=80"
+                  alt="Earn"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-8 left-8 right-8 flex justify-between items-start">
+                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                    Earn
+                  </h3>
+                  <div className="w-10 h-10 rounded-xl border border-white/30 flex items-center justify-center text-white backdrop-blur-md group-hover:bg-white group-hover:text-brand-dark transition-all duration-300">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                </div>
               </div>
-              <h3 className="text-2xl font-bold mb-4 text-brand-dark group-hover:text-white">
-                Earn & Borrow
-              </h3>
-              <p className="text-gray-500 mb-8 group-hover:text-white/80 line-clamp-3">
-                Maximize your digital asset yields with flexible earn products and
-                access instant borrowing powered by Nexo's secure
-                infrastructure.
+              <p className="text-gray-600 text-lg leading-relaxed">
+                Open an account and earn up to <span className="font-bold text-brand-dark">15% annually</span> on your digital assets.
               </p>
-              <Link
-                to="/borrow"
-                className="flex items-center gap-2 font-bold text-brand-rose group-hover:text-white"
-              >
-                Learn more <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            </Link>
+
+            {/* Borrow */}
+            <Link 
+              to="/borrow" 
+              onClick={(e) => handleProtectedAction(e, "/borrow")}
+              className="group block"
+            >
+              <div className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl mb-6">
+                <img
+                  src="https://images.unsplash.com/photo-1556742044-3c52d6e88c62?auto=format&fit=crop&q=80"
+                  alt="Borrow"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-8 left-8 right-8 flex justify-between items-start">
+                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                    Borrow
+                  </h3>
+                  <div className="w-10 h-10 rounded-xl border border-white/30 flex items-center justify-center text-white backdrop-blur-md group-hover:bg-white group-hover:text-brand-dark transition-all duration-300">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                </div>
+              </div>
+              <p className="text-gray-600 text-lg leading-relaxed">
+                Access <span className="font-bold text-brand-dark">instant credit lines</span> and manage your assets without selling your crypto.
+              </p>
+            </Link>
 
             {/* AI-Quant */}
-            <div className="group bg-gray-50 rounded-3xl p-8 hover:bg-brand-purple hover:text-white transition-colors duration-300">
-              <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:bg-white/20">
-                <TrendingUp className="w-7 h-7 text-brand-purple group-hover:text-white" />
+            <Link 
+              to="/ai-quant" 
+              onClick={(e) => handleProtectedAction(e, "/ai-quant")}
+              className="group block"
+            >
+              <div className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl mb-6">
+                <img
+                  src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&q=80"
+                  alt="AI-Quant"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent"></div>
+                <div className="absolute top-8 left-8 right-8 flex justify-between items-start">
+                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                    AI-Quant
+                  </h3>
+                  <div className="w-10 h-10 rounded-xl border border-white/30 flex items-center justify-center text-white backdrop-blur-md group-hover:bg-white group-hover:text-brand-dark transition-all duration-300">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                </div>
               </div>
-              <h3 className="text-2xl font-bold mb-4 text-brand-dark group-hover:text-white">
-                AI-Quant
-              </h3>
-              <p className="text-gray-500 mb-8 group-hover:text-white/80 line-clamp-3">
-                Data-driven quantitative trading strategies utilizing advanced
-                machine learning models to optimize risk-adjusted returns.
+              <p className="text-gray-600 text-lg leading-relaxed">
+                Utilize advanced <span className="font-bold text-brand-dark">AI-driven strategies</span> to optimize your portfolio's performance.
               </p>
-              <Link
-                to="/ai-quant"
-                className="flex items-center gap-2 font-bold text-brand-purple group-hover:text-white"
-              >
-                Explore strategies <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            {/* Advisory */}
-            <div className="group bg-gray-50 rounded-3xl p-8 hover:bg-brand-green hover:text-white transition-colors duration-300">
-              <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:bg-white/20">
-                <Briefcase className="w-7 h-7 text-brand-green group-hover:text-white" />
-              </div>
-              <h3 className="text-2xl font-bold mb-4 text-brand-dark group-hover:text-white">
-                Digital Asset Advisory
-              </h3>
-              <p className="text-gray-500 mb-8 group-hover:text-white/80 line-clamp-3">
-                Bespoke consulting for institutional and high-net-worth
-                individuals navigating the complex digital asset landscape.
-              </p>
-              <Link
-                to="/advisory"
-                className="flex items-center gap-2 font-bold text-brand-green group-hover:text-white"
-              >
-                View services <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
@@ -247,7 +302,13 @@ export default function Home() {
             TFH Venture DMCC.
           </p>
           <button
-            onClick={openContact}
+            onClick={() => {
+              if (user) {
+                openContact();
+              } else {
+                requireAuth();
+              }
+            }}
             className="px-8 py-4 bg-white text-brand-dark font-bold rounded-full hover:bg-gray-100 transition-colors text-lg"
           >
             Get Started Today

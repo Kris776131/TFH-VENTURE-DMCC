@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
 import { Cpu, Activity, Zap, ShieldAlert, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
+import { MouseEvent } from "react";
+import { useAppContext } from "../context/AppContext";
 
 const MODELS = [
   { name: "Alpha-V1", type: "Volatility Regression", status: "Active", latency: "1.2ms", return: "+24.8%", risk: "Low" },
@@ -11,6 +13,16 @@ const MODELS = [
 ];
 
 export default function AIQuantModels() {
+  const { requireAuth } = useOutletContext<{ requireAuth: () => void }>();
+  const { user } = useAppContext();
+
+  const handleProtectedAction = (e: MouseEvent, path: string) => {
+    if (!user) {
+      e.preventDefault();
+      requireAuth();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#0a0510] pt-32 pb-24">
       <div className="max-w-7xl mx-auto px-6">
@@ -39,7 +51,11 @@ export default function AIQuantModels() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <Link to="/ai-quant/login" className="px-6 py-3 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors inline-flex items-center gap-2 border border-white/10">
+            <Link 
+              to="/ai-quant/login" 
+              onClick={(e) => handleProtectedAction(e, "/ai-quant/login")}
+              className="px-6 py-3 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors inline-flex items-center gap-2 border border-white/10"
+            >
               Connect API <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>

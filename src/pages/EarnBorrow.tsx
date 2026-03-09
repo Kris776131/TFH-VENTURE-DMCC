@@ -1,10 +1,22 @@
 import { motion } from "motion/react";
 import { ArrowRight, Wallet, LineChart, Lock, RefreshCw } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
+import { MouseEvent } from "react";
 import EarnSimulator from "../components/EarnSimulator";
 import RatesTable from "../components/RatesTable";
+import { useAppContext } from "../context/AppContext";
 
 export default function EarnBorrow() {
+  const { requireAuth } = useOutletContext<{ requireAuth: () => void }>();
+  const { user } = useAppContext();
+
+  const handleProtectedAction = (e: MouseEvent, path: string) => {
+    if (!user) {
+      e.preventDefault();
+      requireAuth();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       {/* Dark Hero Section */}
@@ -57,10 +69,19 @@ export default function EarnBorrow() {
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="flex flex-wrap gap-4"
               >
-                <a href="#rates-table" className="px-8 py-4 bg-gradient-to-r from-brand-rose to-brand-purple text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(225,29,72,0.3)]">
+                <button 
+                  onClick={() => {
+                    if (user) {
+                      document.getElementById('rates-table')?.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      requireAuth();
+                    }
+                  }}
+                  className="px-8 py-4 bg-gradient-to-r from-brand-rose to-brand-purple text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(225,29,72,0.3)]"
+                >
                   Start Earning
-                </a>
-                <a href="#rates-table" className="px-8 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl hover:bg-white/10 transition-all backdrop-blur-sm">
+                </button>
+                <a href="#rates-table" className="px-8 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl hover:bg-white/10 transition-all backdrop-blur-sm flex items-center justify-center">
                   View Rates
                 </a>
               </motion.div>

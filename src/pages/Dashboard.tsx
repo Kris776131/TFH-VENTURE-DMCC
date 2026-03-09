@@ -1,5 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  Cell
+} from "recharts";
 import { 
   Wallet, 
   TrendingUp, 
@@ -15,11 +26,26 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Search,
-  Filter
+  Filter,
+  Calculator,
+  Briefcase,
+  Globe,
+  PieChart,
+  Users,
+  Building2,
+  Zap
 } from "lucide-react";
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<"overview" | "earn" | "borrow" | "ai-quant">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "earn" | "borrow" | "ai-quant" | "advisory">("overview");
+
+  const TABS = [
+    { id: "overview", label: "Overview", icon: Activity },
+    { id: "earn", label: "Earn", icon: TrendingUp },
+    { id: "borrow", label: "Borrow", icon: ArrowRightLeft },
+    { id: "ai-quant", label: "AI Quant", icon: Zap },
+    { id: "advisory", label: "Advisory", icon: Briefcase },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-brand-dark pt-20 sm:pt-24 pb-12 transition-colors">
@@ -32,12 +58,7 @@ export default function Dashboard() {
 
         {/* Navigation Tabs */}
         <div className="flex space-x-2 mb-8 overflow-x-auto pb-2 no-scrollbar">
-          {[
-            { id: "overview", label: "Overview", icon: Activity },
-            { id: "earn", label: "Earn", icon: TrendingUp },
-            { id: "borrow", label: "Borrow", icon: ArrowRightLeft },
-            { id: "ai-quant", label: "AI Quant", icon: Activity }
-          ].map((tab) => (
+          {TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
@@ -66,8 +87,106 @@ export default function Dashboard() {
             {activeTab === "earn" && <EarnTab />}
             {activeTab === "borrow" && <BorrowTab />}
             {activeTab === "ai-quant" && <AIQuantTab />}
+            {activeTab === "advisory" && <AdvisoryTab />}
           </motion.div>
         </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function AdvisoryTab() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-2">
+            <Briefcase className="w-4 h-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">Active Mandates</span>
+          </div>
+          <div className="text-3xl font-bold text-brand-dark dark:text-white">0</div>
+          <div className="text-xs text-gray-400 font-medium mt-1">No active advisory requests</div>
+        </div>
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-2">
+            <Globe className="w-4 h-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">Global Network</span>
+          </div>
+          <div className="text-xl font-bold text-brand-dark dark:text-white">EMEA / Asia</div>
+          <div className="text-xs text-gray-400 font-medium mt-1">Institutional access enabled</div>
+        </div>
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-2">
+            <PieChart className="w-4 h-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">Portfolio Health</span>
+          </div>
+          <div className="text-xl font-bold text-brand-dark dark:text-white">N/A</div>
+          <div className="text-xs text-gray-400 font-medium mt-1">Connect assets to analyze</div>
+        </div>
+      </div>
+
+      <div className="bg-brand-dark dark:bg-white/5 text-white p-8 sm:p-12 rounded-[2.5rem] relative overflow-hidden border border-white/10">
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none">
+          <Globe className="w-full h-full scale-150 translate-x-1/4 translate-y-1/4" />
+        </div>
+        <div className="relative z-10 max-w-2xl">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-6">Bespoke Digital Asset Advisory</h2>
+          <p className="text-gray-400 text-lg mb-8 leading-relaxed">
+            Our advisory team provides institutional-grade guidance for complex digital asset requirements, from OTC execution to global portfolio strategy.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <button className="px-8 py-4 bg-white dark:bg-white text-brand-dark font-bold rounded-2xl hover:bg-gray-100 transition-all shadow-xl">
+              Request Consultation
+            </button>
+            <Link 
+              to="/advisory"
+              className="px-8 py-4 bg-white/10 text-white font-bold rounded-2xl hover:bg-white/20 transition-all border border-white/10"
+            >
+              Learn More
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm">
+          <h3 className="text-xl font-bold text-brand-dark dark:text-white mb-6">Recent Insights</h3>
+          <div className="space-y-4">
+            {[
+              { title: "Market Outlook: Q2 2024", date: "Mar 15, 2024", category: "Research" },
+              { title: "Institutional Adoption Trends", date: "Mar 10, 2024", category: "Analysis" },
+              { title: "Regulatory Update: UAE DMCC", date: "Mar 05, 2024", category: "Compliance" }
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-center justify-between p-4 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer group border border-transparent hover:border-gray-100 dark:hover:border-white/10">
+                <div>
+                  <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-1">{item.category}</div>
+                  <div className="font-bold text-brand-dark dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">{item.title}</div>
+                </div>
+                <div className="text-sm text-gray-400">{item.date}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm">
+          <h3 className="text-xl font-bold text-brand-dark dark:text-white mb-6">Advisory Services</h3>
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { label: "Institutional", icon: Building2 },
+              { label: "Individual", icon: Users },
+              { label: "OTC Desk", icon: Briefcase },
+              { label: "Portfolio", icon: PieChart }
+            ].map((service, idx) => (
+              <Link
+                key={idx}
+                to={`/advisory/${service.label.toLowerCase().replace(' ', '-')}`}
+                className="p-6 rounded-2xl border border-gray-100 dark:border-white/10 hover:border-emerald-200 dark:hover:border-emerald-500/50 hover:bg-emerald-50/30 dark:hover:bg-emerald-500/5 transition-all group"
+              >
+                <service.icon className="w-6 h-6 text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 mb-3 transition-colors" />
+                <div className="font-bold text-brand-dark dark:text-white">{service.label}</div>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -107,6 +226,13 @@ function OverviewTab({ setActiveTab }: { setActiveTab: (tab: any) => void }) {
           icon={Activity}
           onClick={() => setActiveTab("ai-quant")}
           color="bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400"
+        />
+        <ProductCard
+          title="Advisory"
+          description="Bespoke digital asset consulting and OTC services"
+          icon={Briefcase}
+          onClick={() => setActiveTab("advisory")}
+          color="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
         />
       </div>
     </div>
@@ -165,6 +291,9 @@ function EarnTab() {
           <div className="text-xs text-gray-400 font-medium mt-1">No active terms</div>
         </div>
       </div>
+
+      {/* Earn Simulator */}
+      <EarnSimulator assets={assets} />
 
       {/* Assets Table */}
       <div className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm overflow-hidden">
@@ -259,6 +388,231 @@ function EarnTab() {
   );
 }
 
+function EarnSimulator({ assets }: { assets: any[] }) {
+  const [selectedAsset, setSelectedAsset] = useState(assets[0]);
+  const [startingAmount, setStartingAmount] = useState(100000);
+  const [additionalFunds, setAdditionalFunds] = useState(1000);
+  const [years, setYears] = useState(16);
+  const [term, setTerm] = useState<"flex" | "fixed">("flex");
+
+  const apy = parseFloat(selectedAsset.apy) + (term === "fixed" ? 2 : 0);
+  
+  const chartData = useMemo(() => {
+    const data = [];
+    const monthlyRate = (apy / 100) / 12;
+    let currentBalance = startingAmount;
+    let totalPrincipal = startingAmount;
+    let totalAdditional = 0;
+
+    for (let year = 1; year <= years; year++) {
+      for (let month = 1; month <= 12; month++) {
+        currentBalance = (currentBalance + additionalFunds) * (1 + monthlyRate);
+        totalAdditional += additionalFunds;
+      }
+      
+      const interest = currentBalance - totalPrincipal - totalAdditional;
+      
+      data.push({
+        year,
+        principal: Math.round(totalPrincipal),
+        additional: Math.round(totalAdditional),
+        interest: Math.round(interest),
+        total: Math.round(currentBalance)
+      });
+    }
+    return data;
+  }, [startingAmount, additionalFunds, years, apy]);
+
+  const finalData = chartData[chartData.length - 1] || { total: 0, interest: 0 };
+  const monthlyInterestByEnd = (finalData.total * (apy / 100)) / 12;
+
+  return (
+    <div className="bg-white dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-white/5 shadow-2xl overflow-hidden p-8 sm:p-16">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+        {/* Left: Content & Chart */}
+        <div className="lg:col-span-8 space-y-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h2 className="text-4xl sm:text-5xl font-bold text-brand-dark dark:text-white leading-tight mb-6">
+                See the potential of your portfolio.
+              </h2>
+              <p className="text-gray-500 dark:text-gray-400 text-lg">
+                Watch the power of compounding interest unfold with our savings options.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-12 items-start md:items-end justify-end">
+              <div>
+                <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Total balance over {years} years</div>
+                <div className="text-4xl font-bold text-[#00A699]">
+                  ${(finalData.total / 1000).toFixed(2)}K
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Projected monthly interest by year {years}</div>
+                <div className="text-4xl font-bold text-[#00A699]">
+                  ${Math.round(monthlyInterestByEnd).toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-[400px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                <XAxis 
+                  dataKey="year" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                  label={{ value: 'Years', position: 'insideBottom', offset: -10, fill: '#9CA3AF', fontSize: 12 }}
+                />
+                <YAxis 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                  tickFormatter={(value) => `${value / 1000}K`}
+                />
+                <Tooltip 
+                  cursor={{ fill: 'transparent' }}
+                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                  formatter={(value: number) => [`$${value.toLocaleString()}`, '']}
+                />
+                <Bar dataKey="principal" stackId="a" fill="#0A0A0A" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="additional" stackId="a" fill="#006D65" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="interest" stackId="a" fill="#00A699" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          
+          <p className="text-[10px] text-gray-400 leading-relaxed max-w-3xl">
+            Projected returns are estimates based on your inputs and assume constant interest rates and asset prices, with principal and interest remaining in your account. These figures are for illustrative purposes only and are not intended as financial or legal advice. Actual performance may vary.
+          </p>
+        </div>
+
+        {/* Right: Controls */}
+        <div className="lg:col-span-4 space-y-8 bg-gray-50 dark:bg-white/5 p-8 rounded-[2rem]">
+          {/* Product Toggle */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Savings product</label>
+              <AlertCircle className="w-3 h-3 text-gray-300" />
+            </div>
+            <div className="flex p-1 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-white/10">
+              <button 
+                onClick={() => setTerm("flex")}
+                className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${term === "flex" ? "bg-black text-white shadow-lg" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+              >
+                Flexible
+              </button>
+              <button 
+                onClick={() => setTerm("fixed")}
+                className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${term === "fixed" ? "bg-black text-white shadow-lg" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+              >
+                Fixed-term
+              </button>
+            </div>
+          </div>
+
+          {/* Asset Select */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Asset</label>
+            </div>
+            <div className="relative">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
+                <span className={`text-xl ${selectedAsset.color}`}>{selectedAsset.icon}</span>
+                <span className="font-bold text-brand-dark dark:text-white">{selectedAsset.name}</span>
+              </div>
+              <select 
+                value={selectedAsset.id}
+                onChange={(e) => setSelectedAsset(assets.find(a => a.id === e.target.value))}
+                className="w-full pl-32 pr-12 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-brand-purple/50 dark:text-white font-bold appearance-none"
+              >
+                {assets.map(asset => (
+                  <option key={asset.id} value={asset.id}>{asset.name}</option>
+                ))}
+              </select>
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
+                <span className="text-xs font-bold text-gray-400">up to {apy}%</span>
+                <ChevronRight className="w-4 h-4 rotate-90 text-gray-400" />
+              </div>
+            </div>
+          </div>
+
+          {/* Starting Amount */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Starting amount</label>
+              <AlertCircle className="w-3 h-3 text-gray-300" />
+            </div>
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+              <input 
+                type="text" 
+                value={startingAmount.toLocaleString()}
+                onChange={(e) => setStartingAmount(Number(e.target.value.replace(/,/g, '')) || 0)}
+                className="w-full pl-8 pr-4 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-brand-purple/50 dark:text-white font-bold text-lg"
+              />
+            </div>
+          </div>
+
+          {/* Additional Funds */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Additional funds</label>
+              <AlertCircle className="w-3 h-3 text-gray-300" />
+            </div>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <select className="w-full pl-4 pr-10 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-brand-purple/50 dark:text-white font-bold appearance-none">
+                  <option>Monthly</option>
+                  <option>Weekly</option>
+                  <option>Daily</option>
+                </select>
+                <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 rotate-90 text-gray-400 pointer-events-none" />
+              </div>
+              <div className="relative flex-[1.5]">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                <input 
+                  type="text" 
+                  value={additionalFunds.toLocaleString()}
+                  onChange={(e) => setAdditionalFunds(Number(e.target.value.replace(/,/g, '')) || 0)}
+                  className="w-full pl-8 pr-4 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-brand-purple/50 dark:text-white font-bold text-lg"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Years Slider */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Years</label>
+              <div className="px-3 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-lg text-sm font-bold dark:text-white">
+                {years}
+              </div>
+            </div>
+            <div className="relative pt-4 pb-2">
+              <input 
+                type="range" 
+                min="3" 
+                max="30" 
+                value={years}
+                onChange={(e) => setYears(Number(e.target.value))}
+                className="w-full h-1 bg-gray-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-black dark:accent-white"
+              />
+              <div className="flex justify-between mt-2 text-[10px] font-bold text-gray-400">
+                <span>3</span>
+                <span>30</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function BorrowTab() {
   return (
     <div className="bg-white dark:bg-gray-900 p-8 sm:p-12 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm text-center max-w-3xl mx-auto w-full">
@@ -303,6 +657,7 @@ function BorrowTab() {
 function AIQuantTab() {
   const [step, setStep] = useState<"intro" | "strategy" | "connect" | "monitoring">("intro");
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
+  const [selectedExchange, setSelectedExchange] = useState("binance");
 
   return (
     <div className="space-y-6">
@@ -382,7 +737,11 @@ function AIQuantTab() {
           <div className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Exchange</label>
-              <select className="w-full p-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-dark outline-none dark:text-white">
+              <select 
+                value={selectedExchange}
+                onChange={(e) => setSelectedExchange(e.target.value)}
+                className="w-full p-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-dark outline-none dark:text-white"
+              >
                 <option value="binance" className="dark:bg-gray-900">Binance</option>
                 <option value="bitget" className="dark:bg-gray-900">Bitget</option>
               </select>
@@ -397,6 +756,16 @@ function AIQuantTab() {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Secret Key</label>
               <input type="password" className="w-full p-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-dark outline-none dark:text-white" placeholder="Enter Secret Key" />
             </div>
+
+            {selectedExchange === "bitget" && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">API Password (Passphrase)</label>
+                <input type="password" className="w-full p-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-dark outline-none dark:text-white" placeholder="Enter API Password" />
+              </motion.div>
+            )}
 
             <div className="p-4 bg-yellow-50 dark:bg-yellow-500/10 border border-yellow-200 dark:border-yellow-500/20 rounded-xl flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />

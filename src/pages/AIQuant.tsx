@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, MouseEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useOutletContext, useNavigate } from "react-router-dom";
 import {
   Activity,
   Cpu,
@@ -12,7 +12,13 @@ import {
   BarChart3,
   Database,
   Lock,
+  RefreshCw,
+  ShieldCheck,
+  Globe,
+  TrendingUp,
+  Server
 } from "lucide-react";
+import { useAppContext } from "../context/AppContext";
 
 const TABS = [
   { id: "strategy", label: "Strategy Overview", icon: Activity },
@@ -24,12 +30,24 @@ export default function AIQuant() {
   const { tabId } = useParams();
   const initialTab = TABS.find(t => t.id === tabId)?.id || TABS[0].id;
   const [activeTab, setActiveTab] = useState(initialTab);
+  const { requireAuth, openContact } = useOutletContext<{ requireAuth: () => void; openContact: () => void }>();
+  const { user } = useAppContext();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (tabId && TABS.find(t => t.id === tabId)) {
       setActiveTab(tabId);
     }
   }, [tabId]);
+
+  const handleProtectedAction = (e: MouseEvent, path: string) => {
+    if (!user) {
+      e.preventDefault();
+      requireAuth();
+    } else {
+      navigate(path);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -87,11 +105,16 @@ export default function AIQuant() {
               >
                 <Link
                   to="/ai-quant/login"
+                  onClick={(e) => handleProtectedAction(e, "/ai-quant/login")}
                   className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-purple to-cyan-500 text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(168,85,247,0.3)]"
                 >
                   Sign In / API Access <ArrowRight className="w-5 h-5" />
                 </Link>
-                <Link to="/ai-quant/models" className="px-8 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl hover:bg-white/10 transition-all backdrop-blur-sm flex items-center justify-center">
+                <Link 
+                  to="/ai-quant/models" 
+                  onClick={(e) => handleProtectedAction(e, "/ai-quant/models")}
+                  className="px-8 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl hover:bg-white/10 transition-all backdrop-blur-sm flex items-center justify-center"
+                >
                   View Models
                 </Link>
               </motion.div>
@@ -184,16 +207,55 @@ export default function AIQuant() {
 
       {/* Content Section */}
       <section className="py-24">
-        <div className="max-w-4xl mx-auto px-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="bg-gray-50 rounded-3xl p-8 md:p-12 border border-gray-100 min-h-[500px]"
-            >
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            {/* Left: Tab Navigation */}
+            <div className="lg:col-span-4 space-y-4">
+              <h2 className="text-3xl font-bold text-brand-dark mb-8">Platform Capabilities</h2>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full flex items-center gap-4 p-6 rounded-2xl border transition-all text-left ${
+                    activeTab === tab.id
+                      ? "bg-brand-dark text-white border-brand-dark shadow-xl scale-[1.02]"
+                      : "bg-white text-gray-500 border-gray-100 hover:border-gray-200"
+                  }`}
+                >
+                  <tab.icon className={`w-6 h-6 ${activeTab === tab.id ? "text-cyan-400" : "text-gray-400"}`} />
+                  <span className="font-bold">{tab.label}</span>
+                </button>
+              ))}
+              
+              <div className="mt-12 p-8 bg-brand-purple/5 rounded-3xl border border-brand-purple/10">
+                <h4 className="font-bold text-brand-dark mb-2">Need a custom model?</h4>
+                <p className="text-sm text-gray-500 mb-6">Our quant team can develop bespoke algorithms for institutional mandates.</p>
+                <button 
+                  onClick={() => {
+                    if (user) {
+                      openContact();
+                    } else {
+                      requireAuth();
+                    }
+                  }}
+                  className="text-brand-purple font-bold flex items-center gap-2 hover:gap-3 transition-all"
+                >
+                  Contact Quant Desk <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right: Tab Content */}
+            <div className="lg:col-span-8">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="bg-gray-50 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 min-h-[600px]"
+                >
                   {activeTab === "strategy" && (
                     <div className="space-y-8">
                       <div>
@@ -231,31 +293,23 @@ export default function AIQuant() {
                       </div>
 
                       <div className="pt-8 border-t border-gray-200">
-                        <h3 className="text-2xl font-bold text-brand-dark mb-6">Available Models</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div className="bg-white p-8 rounded-3xl border border-gray-100 hover:border-brand-purple transition-colors group">
-                            <div className="text-3xl mb-4">🛡️</div>
-                            <h4 className="text-xl font-bold text-brand-dark mb-1">Hedge Pro</h4>
-                            <p className="text-xs font-medium text-brand-purple uppercase tracking-widest mb-4">Smart-grid · AI tune</p>
-                            <p className="text-gray-500 text-sm leading-relaxed mb-6">
-                              A stable, optimized hedging strategy designed for consistent risk-adjusted returns. Ideal for capital preservation with steady growth.
-                            </p>
-                            <div className="flex justify-between items-center text-xs font-bold">
-                              <span className="text-gray-400 uppercase">Risk Profile</span>
-                              <span className="text-green-600">Stable</span>
+                        <h3 className="text-xl font-bold text-brand-dark mb-4 leading-tight">
+                          Hybrid strategy for adaptive risk hedging and efficient market positioning
+                        </h3>
+                        <p className="text-gray-600 text-base leading-relaxed mb-6">
+                          An advanced hybrid trading strategy that combines volatility reversion with bi-directional position entries to manage hedging risk more effectively.
+                        </p>
+                        
+                        <div className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm">
+                          <div className="flex gap-4 items-start">
+                            <div className="w-10 h-10 rounded-xl bg-brand-purple/10 flex items-center justify-center shrink-0">
+                              <Zap className="w-5 h-5 text-brand-purple" />
                             </div>
-                          </div>
-
-                          <div className="bg-white p-8 rounded-3xl border border-brand-purple shadow-xl shadow-brand-purple/5 group">
-                            <div className="text-3xl mb-4">🔥</div>
-                            <h4 className="text-xl font-bold text-brand-dark mb-1">Circle Pro Supreme</h4>
-                            <p className="text-xs font-medium text-brand-purple uppercase tracking-widest mb-4">Smart-grid · AI tune</p>
-                            <p className="text-gray-500 text-sm leading-relaxed mb-6">
-                              An aggressive rebalancing strategy using precision AI parameters. Designed to maximize alpha by leveraging market volatility.
-                            </p>
-                            <div className="flex justify-between items-center text-xs font-bold">
-                              <span className="text-gray-400 uppercase">Risk Profile</span>
-                              <span className="text-red-600">Aggressive</span>
+                            <div>
+                              <h4 className="font-bold text-brand-dark mb-1">Subscription-Based Model</h4>
+                              <p className="text-gray-500 text-sm leading-relaxed">
+                                Available through a subscription-based model, it enables clients to start without a substantial upfront investment while benefiting from ongoing strategy optimization, updates, and management support aligned with changing market conditions.
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -290,6 +344,37 @@ export default function AIQuant() {
                           </li>
                         ))}
                       </ul>
+
+                      <div className="pt-8 border-t border-gray-200">
+                        <h3 className="text-2xl font-bold text-brand-dark mb-6">Available Models</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="bg-white p-8 rounded-3xl border border-gray-100 hover:border-cyan-500 transition-colors group">
+                            <div className="text-3xl mb-4">🛡️</div>
+                            <h4 className="text-xl font-bold text-brand-dark mb-1">Hedge Pro</h4>
+                            <p className="text-xs font-medium text-cyan-500 uppercase tracking-widest mb-4">Smart-grid · AI tune</p>
+                            <p className="text-gray-500 text-sm leading-relaxed mb-6">
+                              A stable, optimized hedging strategy designed for consistent risk-adjusted returns. Ideal for capital preservation with steady growth.
+                            </p>
+                            <div className="flex justify-between items-center text-xs font-bold">
+                              <span className="text-gray-400 uppercase">Risk Profile</span>
+                              <span className="text-green-600">Stable</span>
+                            </div>
+                          </div>
+
+                          <div className="bg-white p-8 rounded-3xl border border-cyan-500 shadow-xl shadow-cyan-500/5 group">
+                            <div className="text-3xl mb-4">🔥</div>
+                            <h4 className="text-xl font-bold text-brand-dark mb-1">Circle Pro Supreme</h4>
+                            <p className="text-xs font-medium text-cyan-500 uppercase tracking-widest mb-4">Smart-grid · AI tune</p>
+                            <p className="text-gray-500 text-sm leading-relaxed mb-6">
+                              An aggressive rebalancing strategy using precision AI parameters. Designed to maximize alpha by leveraging market volatility.
+                            </p>
+                            <div className="flex justify-between items-center text-xs font-bold">
+                              <span className="text-gray-400 uppercase">Risk Profile</span>
+                              <span className="text-red-600">Aggressive</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
 
@@ -371,6 +456,14 @@ export default function AIQuant() {
                           ].map((paper, idx) => (
                             <div
                               key={idx}
+                              onClick={() => {
+                                if (!user) {
+                                  requireAuth();
+                                } else {
+                                  // In a real app, this would open the paper
+                                  console.log(`Opening ${paper}...`);
+                                }
+                              }}
                               className="bg-white p-4 rounded-xl border border-gray-100 flex items-center justify-between group cursor-pointer hover:border-brand-purple transition-colors"
                             >
                               <span className="text-sm font-medium text-brand-dark group-hover:text-brand-purple transition-colors">
@@ -385,6 +478,106 @@ export default function AIQuant() {
                   )}
                 </motion.div>
               </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="py-24 bg-white border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-bold text-brand-dark mb-4">
+              Seamless Integration
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto">
+              Get your AI-powered trading engine running in three simple steps.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {[
+              {
+                icon: Lock,
+                title: "1. Connect API",
+                desc: "Generate API keys on your exchange with 'Trade' permissions only. No withdrawal access required.",
+              },
+              {
+                icon: Cpu,
+                title: "2. Select Model",
+                desc: "Choose from our suite of battle-tested quantitative models based on your risk profile.",
+              },
+              {
+                icon: Zap,
+                title: "3. Go Live",
+                desc: "Our engine begins executing trades instantly. Monitor performance in real-time via your dashboard.",
+              },
+            ].map((step, idx) => (
+              <div key={idx} className="relative group">
+                <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center mb-8 group-hover:bg-brand-purple/10 transition-colors duration-500">
+                  <step.icon className="w-10 h-10 text-brand-purple" />
+                </div>
+                <h3 className="text-2xl font-bold text-brand-dark mb-4">{step.title}</h3>
+                <p className="text-gray-500 leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Security Section */}
+      <section className="py-24 bg-[#0a0510] text-white overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-cyan-500 rounded-full blur-[150px]"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">
+                Security is our <br />
+                <span className="text-cyan-400 font-mono">Primary Directive.</span>
+              </h2>
+              <div className="space-y-8">
+                {[
+                  {
+                    icon: ShieldCheck,
+                    title: "Non-Custodial Architecture",
+                    desc: "We never hold your funds. Your assets remain in your exchange account at all times."
+                  },
+                  {
+                    icon: Server,
+                    title: "IP Whitelisting",
+                    desc: "Our execution engines operate from fixed IP addresses that you whitelist on your exchange."
+                  },
+                  {
+                    icon: Lock,
+                    title: "Encrypted API Management",
+                    desc: "Your API keys are encrypted using AES-256 and stored in hardware security modules (HSM)."
+                  }
+                ].map((item, idx) => (
+                  <div key={idx} className="flex gap-6">
+                    <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
+                      <item.icon className="w-6 h-6 text-cyan-400" />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-bold mb-2">{item.title}</h4>
+                      <p className="text-gray-400 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="relative">
+              <div className="aspect-square rounded-[3rem] bg-gradient-to-br from-brand-purple/20 to-cyan-500/20 border border-white/10 flex items-center justify-center p-12">
+                <div className="text-center">
+                  <Lock className="w-24 h-24 text-cyan-400 mx-auto mb-8 animate-pulse" />
+                  <div className="text-3xl font-bold mb-4">Bank-Grade Protection</div>
+                  <p className="text-gray-400">Our infrastructure is audited regularly by leading cybersecurity firms to ensure the highest level of protection.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

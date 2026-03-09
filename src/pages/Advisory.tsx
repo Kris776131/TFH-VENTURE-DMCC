@@ -2,13 +2,23 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useOutletContext, useParams } from "react-router-dom";
 import {
-  Building,
+  Globe,
   Users,
+  Building2,
   Briefcase,
-  Globe2,
-  PieChart,
+  Compass,
   ArrowRight,
+  ShieldCheck,
+  Zap,
+  BarChart3,
+  PieChart,
+  Network,
+  Scale,
+  Gem,
   CheckCircle2,
+  MapPin,
+  Globe2,
+  Building
 } from "lucide-react";
 
 const TABS = [
@@ -178,16 +188,46 @@ export default function Advisory() {
 
       {/* Content Section */}
       <section className="py-24">
-        <div className="max-w-4xl mx-auto px-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="bg-gray-50 rounded-3xl p-8 md:p-12 border border-gray-100 min-h-[500px]"
-            >
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            {/* Left: Tab Navigation */}
+            <div className="lg:col-span-4 space-y-4">
+              <h2 className="text-3xl font-bold text-brand-dark mb-8">Advisory Verticals</h2>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full flex items-center gap-4 p-6 rounded-2xl border transition-all text-left ${
+                    activeTab === tab.id
+                      ? "bg-[#1a2e1a] text-white border-[#1a2e1a] shadow-xl scale-[1.02]"
+                      : "bg-white text-gray-500 border-gray-100 hover:border-gray-200"
+                  }`}
+                >
+                  <tab.icon className={`w-6 h-6 ${activeTab === tab.id ? "text-emerald-400" : "text-gray-400"}`} />
+                  <span className="font-bold">{tab.label}</span>
+                </button>
+              ))}
+              
+              <div className="mt-12 p-8 bg-emerald-50 rounded-3xl border border-emerald-100">
+                <h4 className="font-bold text-brand-dark mb-2">Institutional Inquiries</h4>
+                <p className="text-sm text-gray-500 mb-6">Connect with our senior partners for bespoke institutional mandates and OTC requirements.</p>
+                <button className="text-emerald-700 font-bold flex items-center gap-2 hover:gap-3 transition-all">
+                  Contact Senior Partner <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right: Tab Content */}
+            <div className="lg:col-span-8">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="bg-gray-50 rounded-[2.5rem] p-8 md:p-12 border border-gray-100 min-h-[600px]"
+                >
                   {activeTab === "institutional" && (
                     <div className="space-y-6">
                       <h2 className="text-3xl font-bold text-brand-dark mb-6">
@@ -349,6 +389,160 @@ export default function Advisory() {
                   )}
                 </motion.div>
               </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Advisory Process Section */}
+      <section className="py-24 bg-white border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-bold text-brand-dark mb-4">
+              Our Advisory Process
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto">
+              A disciplined, multi-stage approach to digital asset management and strategic consulting.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            {[
+              {
+                step: "01",
+                title: "Discovery",
+                desc: "We begin with a deep dive into your objectives, risk tolerance, and existing portfolio structure.",
+              },
+              {
+                step: "02",
+                title: "Strategy",
+                desc: "Our experts design a bespoke roadmap incorporating market insights and regulatory considerations.",
+              },
+              {
+                step: "03",
+                title: "Execution",
+                desc: "Seamless implementation of the strategy through our global network and institutional-grade tools.",
+              },
+              {
+                step: "04",
+                title: "Optimization",
+                desc: "Continuous monitoring and periodic rebalancing to ensure alignment with evolving market conditions.",
+              },
+            ].map((item, idx) => (
+              <div key={idx} className="relative p-8 rounded-3xl bg-gray-50 hover:bg-emerald-50 transition-colors duration-500 group">
+                <div className="text-4xl font-black text-emerald-100 group-hover:text-emerald-200 transition-colors mb-6">{item.step}</div>
+                <h3 className="text-xl font-bold text-brand-dark mb-4">{item.title}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Global Presence Section */}
+      <section className="py-24 bg-[#051005] text-white overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.1),transparent_70%)]"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold mb-8">
+                <Globe className="w-4 h-4" />
+                Global Network
+              </div>
+              <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">
+                Institutional Access <br />
+                <span className="text-emerald-400 italic">Without Borders.</span>
+              </h2>
+              <p className="text-gray-400 text-lg mb-12 leading-relaxed">
+                Operating from the heart of Dubai's DMCC, we bridge the gap between traditional finance and the digital asset frontier across EMEA and Asia.
+              </p>
+              
+              <div className="grid grid-cols-2 gap-8">
+                {[
+                  { label: "Global Offices", value: "4" },
+                  { label: "Partner Networks", value: "25+" },
+                  { label: "AUM Advisory", value: "$500M+" },
+                  { label: "Years Experience", value: "15+" }
+                ].map((stat, idx) => (
+                  <div key={idx}>
+                    <div className="text-3xl font-bold text-white mb-1">{stat.value}</div>
+                    <div className="text-sm text-gray-500 uppercase tracking-wider">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div className="relative">
+              <div className="aspect-square rounded-full border border-emerald-500/20 flex items-center justify-center relative">
+                <div className="absolute inset-0 animate-[spin_60s_linear_infinite] opacity-30">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 bg-emerald-400 rounded-full shadow-[0_0_15px_rgba(52,211,153,0.8)]"></div>
+                </div>
+                <div className="w-3/4 h-3/4 rounded-full border border-emerald-500/10 flex items-center justify-center">
+                  <Compass className="w-32 h-32 text-emerald-400/20" />
+                </div>
+                
+                {/* Location Tags */}
+                <div className="absolute top-1/4 right-0 bg-white/5 backdrop-blur-md border border-white/10 p-4 rounded-2xl flex items-center gap-3">
+                  <MapPin className="w-4 h-4 text-emerald-400" />
+                  <span className="text-sm font-bold">Dubai, UAE</span>
+                </div>
+                <div className="absolute bottom-1/4 left-0 bg-white/5 backdrop-blur-md border border-white/10 p-4 rounded-2xl flex items-center gap-3">
+                  <MapPin className="w-4 h-4 text-emerald-400" />
+                  <span className="text-sm font-bold">Seoul, KR</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us Section */}
+      <section className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div className="order-2 md:order-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {[
+                  { icon: ShieldCheck, title: "Regulatory Compliance", desc: "Operating within the DMCC framework with strict adherence to international standards." },
+                  { icon: Gem, title: "Exclusive Access", desc: "Access to private rounds, institutional OTC liquidity, and bespoke investment vehicles." },
+                  { icon: Network, title: "Global Ecosystem", desc: "Deep connections with exchanges, custodians, and legal experts worldwide." },
+                  { icon: BarChart3, title: "Data-Driven Insights", desc: "Proprietary research and quantitative analysis informing every strategic decision." }
+                ].map((item, idx) => (
+                  <div key={idx} className="p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all">
+                    <item.icon className="w-8 h-8 text-emerald-600 mb-4" />
+                    <h4 className="font-bold text-brand-dark mb-2">{item.title}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="order-1 md:order-2">
+              <h2 className="text-3xl md:text-5xl font-bold text-brand-dark mb-8 leading-tight">
+                The Trusted Partner for <br />
+                <span className="text-emerald-600">Digital Asset Strategy.</span>
+              </h2>
+              <p className="text-gray-500 text-lg mb-8 leading-relaxed">
+                We provide the sophisticated guidance required to navigate the complexities of the digital asset landscape, ensuring our clients are positioned for long-term success.
+              </p>
+              <ul className="space-y-4 mb-12">
+                {["Institutional-grade security protocols", "Comprehensive risk management frameworks", "Bespoke portfolio optimization", "24/7 dedicated advisory support"].map((text, idx) => (
+                  <li key={idx} className="flex items-center gap-3 text-brand-dark font-medium">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+              <button 
+                onClick={openContact}
+                className="px-8 py-4 bg-brand-dark text-white rounded-full font-bold hover:bg-gray-800 transition-all shadow-xl hover:shadow-2xl"
+              >
+                Schedule a Consultation
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </div>

@@ -89,7 +89,7 @@ export default function Header({ onOpenContact }: HeaderProps) {
   };
 
   const isHomePage = location.pathname === "/";
-  const darkHeroPages = ["/", "/earn-borrow", "/borrow", "/ai-quant", "/advisory", "/nexo", "/company"];
+  const darkHeroPages = ["/", "/earn-borrow", "/borrow", "/ai-quant", "/ai-quant/strategy", "/ai-quant/signals", "/ai-quant/report", "/advisory", "/nexo", "/company"];
   const hasDarkHero = darkHeroPages.includes(location.pathname);
 
   const isGlassy = (hasDarkHero ? isPastHero : isScrolled) || activeMenu || isMobileMenuOpen;

@@ -13,6 +13,9 @@ import EarnStart from "./pages/EarnStart";
 import EarnRates from "./pages/EarnRates";
 import Nexo from "./pages/Nexo";
 import AIQuant from "./pages/AIQuant";
+import AIQuantStrategy from "./pages/AIQuantStrategy";
+import AIQuantSignals from "./pages/AIQuantSignals";
+import AIQuantReport from "./pages/AIQuantReport";
 import AIQuantModels from "./pages/AIQuantModels";
 import AIQuantLogin from "./pages/AIQuantLogin";
 import Auth from "./pages/Auth";
@@ -35,6 +38,9 @@ export default function App() {
             <Route path="earn-borrow/rates" element={<EarnRates />} />
             <Route path="nexo" element={<Nexo />} />
             <Route path="ai-quant" element={<AIQuant />} />
+            <Route path="ai-quant/strategy" element={<AIQuantStrategy />} />
+            <Route path="ai-quant/signals" element={<AIQuantSignals />} />
+            <Route path="ai-quant/report" element={<AIQuantReport />} />
             <Route path="ai-quant/:tabId" element={<AIQuant />} />
             <Route path="ai-quant/models" element={<AIQuantModels />} />
             <Route path="ai-quant/login" element={<AIQuantLogin />} />

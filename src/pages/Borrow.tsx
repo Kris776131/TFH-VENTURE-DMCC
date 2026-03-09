@@ -1,7 +1,22 @@
 import { motion } from "motion/react";
 import { ArrowRight, ShieldCheck, Zap, Coins, CreditCard } from "lucide-react";
+import { useOutletContext } from "react-router-dom";
+import { MouseEvent } from "react";
+import { useAppContext } from "../context/AppContext";
 
 export default function Borrow() {
+  const { requireAuth } = useOutletContext<{ requireAuth: () => void }>();
+  const { user } = useAppContext();
+
+  const handleExternalLink = (e: MouseEvent, url: string) => {
+    if (!user) {
+      e.preventDefault();
+      requireAuth();
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
@@ -53,8 +68,7 @@ export default function Borrow() {
             >
               <a 
                 href="https://nexo.com/borrow" 
-                target="_blank" 
-                rel="noopener noreferrer"
+                onClick={(e) => handleExternalLink(e, "https://nexo.com/borrow")}
                 className="px-8 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-500 transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(37,99,235,0.3)] flex items-center gap-2"
               >
                 Go to Nexo Borrow <ArrowRight className="w-5 h-5" />
@@ -171,8 +185,7 @@ export default function Borrow() {
           </p>
           <a 
             href="https://nexo.com/borrow" 
-            target="_blank" 
-            rel="noopener noreferrer"
+            onClick={(e) => handleExternalLink(e, "https://nexo.com/borrow")}
             className="inline-flex items-center gap-2 px-10 py-5 bg-brand-dark text-white font-bold rounded-full hover:bg-brand-rose transition-all hover:scale-105"
           >
             Visit Nexo.com <ArrowRight className="w-5 h-5" />
