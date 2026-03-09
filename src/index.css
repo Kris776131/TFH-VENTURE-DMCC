@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-brand-rose: #c24b4b;
+  --color-brand-purple: #7c3aed;
+  --color-brand-green: #16a34a;
+  --color-brand-dark: #0c0e14;
+  --color-brand-light: #fafafa;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
